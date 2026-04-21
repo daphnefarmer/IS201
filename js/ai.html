@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Number Guessing Game</title>
+  <style>
+    
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background: black;
+      color: white;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #range {
+      margin-bottom: 15px;
+      font-size: 16px;
+      color: dark white;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 18px;
+      width: 80px;
+      text-align: center;
+      border-radius: 6px;
+      border: none;
+      margin-right: 10px;
+    }
+
+    button {
+      padding: 10px 16px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #4caf50;
+      color: white;
+    }
+
+    #message {
+      margin-top: 20px;
+      font-size: 20px;
+    }
+
+    #counter {
+      margin-top: 10px;
+      font-size: 18px;
+      color: #aaa;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    
+    }
+    .navbar {
+  position: fixed;
+  top: 10px;
+  left: 15px;
+  z-index: 10;
+}
+
+.navbar a {
+  color: white;
+  text-decoration: none;
+  margin-right: 8px;
+  font-size: 16px;
+}
+
+.navbar a:hover {
+  text-decoration: underline;
+}
+  </style>
+  
+
+  
+  
+</head>
+<body>
+<div class="navbar">
+  <a class="Subclass" href="../index.html">Resume</a> |
+  <a class="Subclass" href="../js/fromScratch.html">DWTS</a> |
+  <a class="Subclass"  href="ai.html">Game</a>
+</div>
+
+<h1>Number Guessing Game</h1>
+<div id="range">Guess a number between 1 and 20</div>
+
+<div>
+  <input type="number" id="guess" min="1" max="20" />
+  <button type="button" id="guessBtn">Guess</button>
+</div>
+
+<div id="message"></div>
+<div id="counter">Guesses: 0</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+let randomNumber = generateNumber();
+let guessCount = 0;
+
+const message = document.getElementById('message');
+const input = document.getElementById('guess');
+const counter = document.getElementById('counter');
+
+function generateNumber() {
+  return Math.floor(Math.random() * 20) + 1;
+}
+
+function checkGuess() {
+  const guess = Number(input.value);
+
+  if (!guess || guess < 1 || guess > 20) {
+    message.innerText = 'Enter a number between 1 and 20';
+    return;
+  }
+
+  guessCount++;
+  counter.innerText = 'Guesses: ' + guessCount;
+
+  if (guess > randomNumber) {
+    message.innerText = 'Too high';
+  } else if (guess < randomNumber) {
+    message.innerText = 'Too low';
+  } else {
+    message.innerText = 'You guessed it!';
+    startConfetti();
+    setTimeout(() => {
+      stopConfetti();
+      resetGame();
+    }, 2500);
+  }
+
+  input.value = '';
+}
+
+function resetGame() {
+  randomNumber = generateNumber();
+  guessCount = 0;
+  counter.innerText = 'Guesses: 0';
+  message.innerText = '';
+}
+
+// Button click + Enter key support
+document.getElementById('guessBtn').addEventListener('click', checkGuess);
+
+input.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    checkGuess();
+  }
+});
+
+// CONFETTI
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let pieces = [];
+let confettiActive = false;
+
+function startConfetti() {
+  confettiActive = true;
+  pieces = [];
+  for (let i = 0; i < 150; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      size: Math.random() * 8 + 4,
+      speed: Math.random() * 3 + 2,
+      angle: Math.random() * 2 * Math.PI
+    });
+  }
+  animateConfetti();
+}
+
+function stopConfetti() {
+  confettiActive = false;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function animateConfetti() {
+  if (!confettiActive) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  pieces.forEach(p => {
+    p.y += p.speed;
+    p.x += Math.sin(p.angle);
+
+    ctx.fillStyle = `hsl(${Math.random() * 360}, 100%, 50%)`;
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+
+    if (p.y > canvas.height) {
+      p.y = -10;
+    }
+  });
+
+  requestAnimationFrame(animateConfetti);
+}
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+
+</body>
+</html>
